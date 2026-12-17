@@ -13,6 +13,8 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 public class App extends Application {
+    static TransactionRepository transactionRepository = new TransactionRepository();
+
     public void start(Stage stage) {
 
         Label title = new Label("家計簿");
@@ -35,8 +37,8 @@ public class App extends Application {
         VBox textBox = new VBox(new Node[]{expenditureTitle, expenditure, incomeTitle, income,subtractionTitle,subtraction});
 
 
-        TextField AmountField = new TextField();
-        AmountField.setPromptText("金額");
+        TextField amountField = new TextField();
+        amountField.setPromptText("金額");
         TextField noteField = new TextField();
         noteField.setPromptText("メモ");
         TextField dateField = new TextField();
@@ -49,10 +51,11 @@ public class App extends Application {
         RadioButton rb2 = new RadioButton("収入");
         rb2.setToggleGroup(group);
         HBox hbox = new HBox(10, rb1, rb2);
-        VBox fieldBox = new VBox(new Node[]{AmountField, noteField, dateField, hbox});
+        VBox fieldBox = new VBox(new Node[]{amountField, noteField, dateField, hbox});
 
 
         Button addButton = new Button("保存");
+        addButton(addButton,rb1,amountField,noteField,dateField);
 
         VBox root = new VBox(title,textBox,fieldBox,addButton);
         Scene scene = new Scene(root,(double)400.0F, (double)600.0F);
@@ -60,4 +63,24 @@ public class App extends Application {
         stage.show();
     }
 
+    public static void addButton(Button addButton,RadioButton rb1,TextField amountField,TextField noteField,TextField dateField) {
+        addButton.setOnAction((event) -> {
+
+            boolean isNumeric = false;
+            try {
+                Integer.parseInt(amountField.getText());
+                isNumeric = true;
+            } catch (NumberFormatException var2) {
+                isNumeric = false;
+            }
+            if (isNumeric && !amountField.getText().isEmpty() && !noteField.getText().isEmpty() && !dateField.getText().isEmpty()) {
+                Transaction newTransaction = new Transaction(rb1.isSelected(),Integer.parseInt(amountField.getText()),noteField.getText(),dateField.getText());
+                transactionRepository.addTransaction(newTransaction);
+
+                amountField.clear();
+                noteField.clear();
+                dateField.clear();
+            }
+        });
+    }
 }
