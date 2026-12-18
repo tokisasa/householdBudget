@@ -14,6 +14,14 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.stage.FileChooser;
+import java.io.File;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 
 public class App extends Application {
     static TransactionRepository transactionRepository = new TransactionRepository();
@@ -29,11 +37,13 @@ public class App extends Application {
         Label expenditureTitle = new Label("支出");
         expenditureTitle.setFont(Font.font(15));
         Label expenditure = new Label("0");
+        expenditure.setTextFill(Color.RED);
         expenditure.setFont(Font.font(15));
 
         Label incomeTitle = new Label("収入");
         incomeTitle.setFont(Font.font(15));
         Label income = new Label("0");
+        income.setTextFill(Color.GREEN);
         income.setFont(Font.font(15));
 
 
@@ -102,7 +112,12 @@ public class App extends Application {
         addButton(listView,addButton,income,expenditure,subtraction,
                 rb2,amountField,noteArea,dateField);
 
-        VBox root = new VBox(title,textBox,fieldBox,addButton);
+        Button paypayButton = new Button("PayPayCSV読み込み");
+        paypayCSV(listView,paypayButton,stage,income,expenditure,subtraction);
+
+        HBox buttonBox = new HBox(20,addButton,paypayButton);
+
+        VBox root = new VBox(title,textBox,fieldBox,buttonBox);
         Scene scene = new Scene(root,(double)400.0F, (double)600.0F);
         stage.setScene(scene);
         stage.show();
@@ -154,5 +169,74 @@ public class App extends Application {
         income.setText("¥" + totalIncome);
         expenditure.setText("¥" + totalExpenditure);
         subtraction.setText("¥" + (totalIncome - totalExpenditure));
+    }
+
+    public static void paypayCSV(ListView<Transaction> listView,Button button,Stage stage,Label income ,Label expenditure,Label subtraction) {
+        button.setOnAction((event) -> {
+                FileChooser fileChooser = new FileChooser();
+
+                fileChooser.setTitle("PayPayの取引履歴を選択");
+                fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSVファイル","*.csv"));
+
+                File file = fileChooser.showOpenDialog(stage);
+                if(file == null)
+                {
+                    return;
+                }
+
+            try {
+                readPayPayCSV(listView, file, income, expenditure, subtraction);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+    public static void readPayPayCSV(ListView<Transaction> listView,File file,Label incomeLa ,Label expenditureLa,Label subtractionLa) throws IOException {
+        String data = Files.readString(
+                file.toPath(), StandardCharsets.UTF_8
+        );
+
+        if(data.startsWith("\uFEFF"))
+        {
+            data = data.substring(1);
+        }
+
+        CSVFormat format = CSVFormat.DEFAULT.builder()
+                .setHeader()
+                .setSkipHeaderRecord(true)
+                .get();
+
+        try(CSVParser parser = CSVParser.parse(data, format))
+        {
+            for(CSVRecord record : parser)
+            {
+                String date = record.get("取引日");
+                String name = record.get("取引先");
+                String type = record.get("取引内容");
+
+                String expenditure = record.get("出金金額（円）");
+                String income = record.get("入金金額（円）");
+
+
+                Transaction newTransaction = null;
+                if(type.equals("チャージ"))
+                {
+                    continue;
+                }
+                else if(type.equals("支払い"))
+                {
+                    newTransaction = new Transaction(false, Integer.parseInt(expenditure.replace(",", "")), name, date);
+                }
+                else if(type.equals("受け取り"))
+                {
+                    newTransaction = new Transaction(true, Integer.parseInt(expenditure.replace(",", "")), name, date);
+                }
+                transactionRepository.addTransaction(newTransaction);
+            }
+            refreshList(listView,incomeLa,expenditureLa,subtractionLa);
+
+        }
+
     }
 }
