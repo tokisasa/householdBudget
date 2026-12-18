@@ -29,6 +29,11 @@ public class Transaction {
         this.memo = memo;
     }
 
+    @Override
+    public String toString() {
+        if(isIncome) return "収入 : " + "+" + amount + "円 " + "メモ : " + memo + " 日 : " + date;
+        else return "収入 : " + "+" + amount + "円 " + "メモ : " + memo + "日 : " + date;
+    }
 
     public boolean isIncome() {
         return isIncome;

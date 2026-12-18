@@ -10,4 +10,8 @@ public class TransactionRepository {
     {
         transactionList.add(transaction);
     }
+
+    public List<Transaction> getTransactionList() {
+        return transactionList;
+    }
 }
