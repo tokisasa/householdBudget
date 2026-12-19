@@ -22,6 +22,8 @@ import org.apache.commons.csv.CSVRecord;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 public class App extends Application {
     static TransactionRepository transactionRepository = new TransactionRepository();
@@ -89,6 +91,22 @@ public class App extends Application {
         Label dateTitle = new Label("日付");
         TextField dateField = new TextField();
         dateField.setPromptText("日付");
+        dateField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && !newVal.isBlank()) {
+                if(changeStringDay(dateField.getText()))
+                {
+                    dateField.setStyle("");
+                    dateTitle.setTextFill(Color.BLACK);
+                    dateTitle.setText("日付 (20XX-00-00)");
+                }
+                else
+                {
+                    dateField.setStyle("-fx-text-box-border: red; -fx-focus-color: red;");
+                    dateTitle.setTextFill(Color.RED);
+                    dateTitle.setText("日付 (20XX-00-00) ");
+                }
+            }
+        });
 
         ToggleGroup group = new ToggleGroup();
         RadioButton rb1 = new RadioButton("支出");
@@ -136,7 +154,10 @@ public class App extends Application {
                 isNumeric = false;
             }
 
-            if (isNumeric && !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
+
+            if (isNumeric && changeStringDay(dateField.getText()) &&
+                    !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
+
                 Transaction newTransaction = new Transaction(rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText());
                 transactionRepository.addTransaction(newTransaction);
 
@@ -148,7 +169,18 @@ public class App extends Application {
         });
     }
 
-
+    public static boolean changeStringDay(String date)
+    {
+        try
+        {
+            LocalDate.parse(date);
+            return true;
+        }
+        catch(DateTimeParseException e)
+        {
+            return false;
+        }
+    }
     public static void refreshList(ListView<Transaction> listView,Label income ,Label expenditure,Label subtraction) {
         listView.getItems().clear();
         int totalIncome = 0;
@@ -212,6 +244,9 @@ public class App extends Application {
             for(CSVRecord record : parser)
             {
                 String date = record.get("取引日");
+                date = date.split(" ")[0];
+                date = date.replace("/", "-");
+
                 String name = record.get("取引先");
                 String type = record.get("取引内容");
 

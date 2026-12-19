@@ -4,14 +4,22 @@ public class Transaction {
     private boolean isIncome;
     private int amount;
     private String memo;
-    private String date;
+    private int year;
+    private int month;
+    private int day;
+
 
     public Transaction(boolean isIncome,int amount,String memo,String date)
     {
         this.isIncome = isIncome;
         this.amount = amount;
         this.memo = memo;
-        this.date = date;
+
+        String[] splitDate = date.split("-");
+        this.year = Integer.parseInt(splitDate[0]);
+        this.month = Integer.parseInt(splitDate[1]);
+        this.day = Integer.parseInt(splitDate[2]);
+
     }
 
     public void setIncome(boolean income) {
@@ -22,7 +30,10 @@ public class Transaction {
     }
 
     public void setDate(String date) {
-        this.date = date;
+        String[] splitDate = date.split(",");
+        this.year = Integer.parseInt(splitDate[0]);
+        this.month = Integer.parseInt(splitDate[1]);
+        this.day = Integer.parseInt(splitDate[2]);
     }
 
     public void setMemo(String memo) {
@@ -31,8 +42,8 @@ public class Transaction {
 
     @Override
     public String toString() {
-        if(isIncome) return "収入 : " + "+" + amount + "円 " + "メモ : " + memo + " 日 : " + date;
-        else return "収入 : " + "-" + amount + "円 " + "メモ : " + memo + "日 : " + date;
+        if(isIncome) return "収入 : " + "+" + amount + "円 " + "メモ : " + memo + " " + year + " / " + month + " / " + day;
+        else return "支出 : " + "-" + amount + "円 " + "メモ : " + memo + "　日 : " + year + " / " + month + " / " + day;
     }
 
     public boolean isIncome() {
@@ -41,9 +52,19 @@ public class Transaction {
     public int getAmount() {
         return amount;
     }
-    public String getDate() {
-        return date;
+
+    public int getYear() {
+        return year;
     }
+
+    public int getMonth() {
+        return month;
+    }
+
+    public int getDay() {
+        return day;
+    }
+
     public String getMemo() {
         return memo;
     }
