@@ -29,6 +29,10 @@ import java.time.LocalDate;
 public class App extends Application {
     static TransactionRepository transactionRepository = new TransactionRepository();
 
+    static LocalDate today = LocalDate.now();
+    static Integer year = today.getYear();
+    static Integer mouth = today.getMonthValue();
+
     public void start(Stage stage) {
         ListView<Transaction> listView = new ListView();
         listView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
@@ -36,8 +40,16 @@ public class App extends Application {
 
         Label title = new Label("家計簿");
         title.setFont(Font.font(20));
-        LocalDate today = LocalDate.now();
-        Label DateTitle = new Label(today.getYear() + "年" + today.getMonthValue()+ "月");
+
+        Label nowDateTitle = new Label(year + "年" + mouth + "月");
+        nowDateTitle.setFont(Font.font(15));
+
+        Button upButton = new Button("→");
+        Button downButton = new Button("←");
+        HBox mouthButtons = new HBox(upButton,downButton);
+
+
+
 
 
         Label expenditureTitle = new Label("支出");
@@ -130,6 +142,8 @@ public class App extends Application {
         );
 
 
+        chengeViewMouth(upButton,downButton,nowDateTitle,listView,income,expenditure,subtraction);
+
         Button addButton = new Button("保存");
         addButton(listView,addButton,income,expenditure,subtraction,
                 rb2,amountField,noteArea,dateField);
@@ -139,10 +153,37 @@ public class App extends Application {
 
         HBox buttonBox = new HBox(20,addButton,paypayButton);
 
-        VBox root = new VBox(title,DateTitle,textBox,fieldBox,buttonBox);
+        VBox root = new VBox(title, nowDateTitle,mouthButtons,textBox,fieldBox,buttonBox);
         Scene scene = new Scene(root,(double)400.0F, (double)600.0F);
         stage.setScene(scene);
         stage.show();
+    }
+
+    public static void chengeViewMouth(Button upButton,Button downButton,Label nowDateTitle,
+                                       ListView<Transaction> listView,Label income,Label expenditure,Label subtraction)
+    {
+        upButton.setOnAction((event) -> {
+            mouth++;
+
+            if(mouth > 12)
+            {
+                year++;
+                mouth = 1;
+            }
+            nowDateTitle.setText(year + "年" + mouth + "月");
+            refreshList(listView,income,expenditure,subtraction);
+        });
+        downButton.setOnAction((event) -> {
+            mouth--;
+            if(mouth < 1)
+            {
+                year--;
+                mouth = 12;
+            }
+            nowDateTitle.setText(year + "年" + mouth + "月");
+            refreshList(listView,income,expenditure,subtraction);
+        });
+
     }
 
     public static void addButton(ListView<Transaction> listView,Button addButton,Label income,Label expenditure,Label subtraction,
@@ -189,7 +230,7 @@ public class App extends Application {
         listView.getItems().clear();
         int totalIncome = 0;
         int totalExpenditure = 0;
-        for(Transaction transaction : transactionRepository.getNowMouth())
+        for(Transaction transaction : transactionRepository.getNowMouth(year,mouth))
         {
             if(transaction.isIncome())
             {

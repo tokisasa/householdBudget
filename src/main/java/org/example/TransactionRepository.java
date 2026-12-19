@@ -18,11 +18,8 @@ public class TransactionRepository {
         return transactionList;
     }
 
-    public List<Transaction> getNowMouth()
+    public List<Transaction> getNowMouth(int year,int mouth)
     {
-        LocalDate today = LocalDate.now();
-        int year = today.getYear();
-        int mouth = today.getMonthValue();
 
         List<Transaction> list = new ArrayList<>();
         for(Transaction transaction : transactionList)
