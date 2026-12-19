@@ -24,6 +24,7 @@ import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.time.LocalDate;
 
 public class App extends Application {
     static TransactionRepository transactionRepository = new TransactionRepository();
@@ -35,6 +36,9 @@ public class App extends Application {
 
         Label title = new Label("家計簿");
         title.setFont(Font.font(20));
+        LocalDate today = LocalDate.now();
+        Label DateTitle = new Label(today.getYear() + "年" + today.getMonthValue()+ "月");
+
 
         Label expenditureTitle = new Label("支出");
         expenditureTitle.setFont(Font.font(15));
@@ -89,7 +93,7 @@ public class App extends Application {
         noteArea.setPromptText("メモ");
 
         Label dateTitle = new Label("日付");
-        TextField dateField = new TextField();
+        TextField dateField = new TextField(today.getYear() + "-" + today.getMonthValue() + "-" + today.getDayOfMonth());
         dateField.setPromptText("日付");
         dateField.textProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null && !newVal.isBlank()) {
@@ -135,7 +139,7 @@ public class App extends Application {
 
         HBox buttonBox = new HBox(20,addButton,paypayButton);
 
-        VBox root = new VBox(title,textBox,fieldBox,buttonBox);
+        VBox root = new VBox(title,DateTitle,textBox,fieldBox,buttonBox);
         Scene scene = new Scene(root,(double)400.0F, (double)600.0F);
         stage.setScene(scene);
         stage.show();
@@ -185,7 +189,7 @@ public class App extends Application {
         listView.getItems().clear();
         int totalIncome = 0;
         int totalExpenditure = 0;
-        for(Transaction transaction : transactionRepository.getTransactionList())
+        for(Transaction transaction : transactionRepository.getNowMouth())
         {
             if(transaction.isIncome())
             {
