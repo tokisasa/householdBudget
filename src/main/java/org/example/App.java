@@ -25,6 +25,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.LocalDate;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
+
 
 public class App extends Application {
     static TransactionRepository transactionRepository = new TransactionRepository();
@@ -37,6 +40,11 @@ public class App extends Application {
         ListView<Transaction> listView = new ListView();
         listView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 
+        MenuItem editItem = new MenuItem("編集");
+        MenuItem deleteItem = new MenuItem("削除");
+
+        ContextMenu menu = new ContextMenu(editItem,deleteItem);
+        listView.setContextMenu(menu);
 
         Label title = new Label("家計簿");
         title.setFont(Font.font(20));
@@ -46,8 +54,13 @@ public class App extends Application {
 
         Button upButton = new Button("→");
         Button downButton = new Button("←");
-        HBox mouthButtons = new HBox(upButton,downButton);
 
+        Region dateSpacer1 = new Region();
+        Region dateSpacer2 = new Region();
+        HBox.setHgrow(dateSpacer1, Priority.ALWAYS);
+        HBox.setHgrow(dateSpacer2, Priority.ALWAYS);
+        HBox dateButtonBox = new HBox(downButton,dateSpacer1,nowDateTitle,dateSpacer2,upButton);
+        dateButtonBox.setPadding(new Insets(10));
 
 
 
@@ -150,10 +163,11 @@ public class App extends Application {
 
         Button paypayButton = new Button("PayPayCSV読み込み");
         paypayCSV(listView,paypayButton,stage,income,expenditure,subtraction);
+        setupTransactionContextMenu(listView,deleteItem,income,expenditure,subtraction);
 
         HBox buttonBox = new HBox(20,addButton,paypayButton);
 
-        VBox root = new VBox(title, nowDateTitle,mouthButtons,textBox,fieldBox,buttonBox);
+        VBox root = new VBox(title,dateButtonBox,textBox,fieldBox,buttonBox);
         Scene scene = new Scene(root,(double)400.0F, (double)600.0F);
         stage.setScene(scene);
         stage.show();
@@ -203,12 +217,11 @@ public class App extends Application {
             if (isNumeric && changeStringDay(dateField.getText()) &&
                     !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
 
-                Transaction newTransaction = new Transaction(rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText());
+                Transaction newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText());
                 transactionRepository.addTransaction(newTransaction);
 
                 amountField.clear();
                 noteArea.clear();
-                dateField.clear();
                 refreshList(listView,income,expenditure,subtraction);
             }
         });
@@ -306,11 +319,11 @@ public class App extends Application {
                 }
                 else if(type.equals("支払い"))
                 {
-                    newTransaction = new Transaction(false, Integer.parseInt(expenditure.replace(",", "")), name, date);
+                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,false, Integer.parseInt(expenditure.replace(",", "")), name, date);
                 }
                 else if(type.equals("受け取り"))
                 {
-                    newTransaction = new Transaction(true, Integer.parseInt(expenditure.replace(",", "")), name, date);
+                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,true, Integer.parseInt(expenditure.replace(",", "")), name, date);
                 }
                 transactionRepository.addTransaction(newTransaction);
             }
@@ -318,5 +331,18 @@ public class App extends Application {
 
         }
 
+    }
+
+    public static void setupTransactionContextMenu(ListView<Transaction> listView,MenuItem deleateItem,Label incomeLa ,Label expenditureLa,Label subtractionLa)
+    {
+        deleateItem.setOnAction((event) -> {
+                Transaction selected = listView.getSelectionModel().getSelectedItem();
+                if(selected == null)
+                {
+                    return;
+                }
+                transactionRepository.deleateTransaction(selected.getId());
+                refreshList(listView,incomeLa,expenditureLa,subtractionLa);
+        });
     }
 }

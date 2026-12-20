@@ -1,6 +1,7 @@
 package org.example;
 
 public class Transaction {
+    private int id;
     private boolean isIncome;
     private int amount;
     private String memo;
@@ -9,8 +10,9 @@ public class Transaction {
     private int day;
 
 
-    public Transaction(boolean isIncome,int amount,String memo,String date)
+    public Transaction(int id,boolean isIncome,int amount,String memo,String date)
     {
+        this.id = id;
         this.isIncome = isIncome;
         this.amount = amount;
         this.memo = memo;
@@ -46,6 +48,7 @@ public class Transaction {
         else return "支出 : " + "-" + amount + "円 " + "メモ : " + memo + "　日 : " + year + " / " + month + " / " + day;
     }
 
+    public int getId(){return id;}
     public boolean isIncome() {
         return isIncome;
     }

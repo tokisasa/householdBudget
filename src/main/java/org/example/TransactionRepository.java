@@ -13,7 +13,20 @@ public class TransactionRepository {
     {
         transactionList.add(transaction);
     }
-
+    public boolean deleateTransaction(int id)
+    {
+        int i = 0;
+        for(Transaction transaction : getTransactionList())
+        {
+            if(transaction.getId() == id)
+            {
+                transactionList.remove(i);
+                return true;
+            }
+            i++;
+        }
+        return false;
+    }
     public List<Transaction> getTransactionList() {
         return transactionList;
     }
