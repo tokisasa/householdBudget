@@ -28,14 +28,16 @@ import java.time.LocalDate;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 
+import javax.swing.*;
+
 
 public class App extends Application {
     static TransactionRepository transactionRepository = new TransactionRepository();
-
+    static ReceiptOcr receiptOcr = new ReceiptOcr();
     static LocalDate today = LocalDate.now();
     static Integer year = today.getYear();
     static Integer mouth = today.getMonthValue();
-    public void start(Stage stage) {
+    public void start(Stage stage) throws IOException, InterruptedException {
         ListView<Transaction> listView = new ListView();
         listView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 
@@ -169,7 +171,10 @@ public class App extends Application {
 
         setupTransactionContextMenu(listView,editItem,deleteItem,amountField,noteArea,dateField,rb1,rb2,income,expenditure,subtraction);
 
-        HBox buttonBox = new HBox(20,addButton,updateButton,paypayButton);
+        Button addReceiptButton = new Button("レシート読み込み");
+        addReceiptButton(listView,addReceiptButton,income,expenditure,subtraction);
+
+        HBox buttonBox = new HBox(20,addButton,updateButton,paypayButton,addReceiptButton);
 
         VBox root = new VBox(title,dateButtonBox,textBox,fieldBox,buttonBox);
         Scene scene = new Scene(root,(double)400.0F, (double)600.0F);
@@ -390,6 +395,32 @@ public class App extends Application {
                 amountField.clear();
                 noteArea.clear();
                 refreshList(listView,income,expenditure,subtraction);
+            }
+        });
+    }
+
+    public static void addReceiptButton(ListView<Transaction> listView,Button addButton,Label incomeLa,Label expenditureLa,Label subtractionLa) throws IOException, InterruptedException {
+
+        addButton.setOnAction((event) -> {
+
+            JFileChooser chooser = new JFileChooser();
+            int result = chooser.showOpenDialog(null); // 「開く」ダイアログを表示
+
+            if (result != JFileChooser.APPROVE_OPTION)
+            {
+                return;
+            }
+
+            File file = chooser.getSelectedFile();
+            Transaction transaction = null;
+            try {
+                transaction = receiptOcr.extractReceipt(transactionRepository.transactionList.size() + 1,file.toPath());
+                transactionRepository.addTransaction(transaction);
+                refreshList(listView,incomeLa,expenditureLa,subtractionLa);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
         });
     }

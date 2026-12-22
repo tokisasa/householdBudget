@@ -1,7 +1,7 @@
 package org.example;
 
 public class Transaction {
-    private final int id;
+    private  int id;
     private boolean isIncome;
     private int amount;
     private String memo;
@@ -24,6 +24,10 @@ public class Transaction {
 
     }
 
+    public void setId(int id)
+    {
+        this.id = id;
+    }
     public void setIncome(boolean income) {
         isIncome = income;
     }
@@ -44,8 +48,8 @@ public class Transaction {
 
     @Override
     public String toString() {
-        if(isIncome) return "収入 : " + "+" + amount + "円 " + "メモ : " + memo + " " + year + " / " + month + " / " + day;
-        else return "支出 : " + "-" + amount + "円 " + "メモ : " + memo + "　日 : " + year + " / " + month + " / " + day;
+        if(isIncome) return "収入 : " + "+" + amount + "円 " + "メモ : " + memo + " 日付 : " + year + " / " + month + " / " + day;
+        else return "支出 : " + "-" + amount + "円 " + "メモ : " + memo + "　日付 : " + year + " / " + month + " / " + day;
     }
 
     public int getId(){return id;}
