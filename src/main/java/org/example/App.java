@@ -35,7 +35,6 @@ public class App extends Application {
     static LocalDate today = LocalDate.now();
     static Integer year = today.getYear();
     static Integer mouth = today.getMonthValue();
-
     public void start(Stage stage) {
         ListView<Transaction> listView = new ListView();
         listView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
@@ -161,11 +160,16 @@ public class App extends Application {
         addButton(listView,addButton,income,expenditure,subtraction,
                 rb2,amountField,noteArea,dateField);
 
+        Button updateButton = new Button("更新");
+        updateButton(listView,updateButton,income,expenditure,subtraction,
+                rb2,amountField,noteArea,dateField);
+
         Button paypayButton = new Button("PayPayCSV読み込み");
         paypayCSV(listView,paypayButton,stage,income,expenditure,subtraction);
-        setupTransactionContextMenu(listView,deleteItem,income,expenditure,subtraction);
 
-        HBox buttonBox = new HBox(20,addButton,paypayButton);
+        setupTransactionContextMenu(listView,editItem,deleteItem,amountField,noteArea,dateField,rb1,rb2,income,expenditure,subtraction);
+
+        HBox buttonBox = new HBox(20,addButton,updateButton,paypayButton);
 
         VBox root = new VBox(title,dateButtonBox,textBox,fieldBox,buttonBox);
         Scene scene = new Scene(root,(double)400.0F, (double)600.0F);
@@ -333,7 +337,9 @@ public class App extends Application {
 
     }
 
-    public static void setupTransactionContextMenu(ListView<Transaction> listView,MenuItem deleateItem,Label incomeLa ,Label expenditureLa,Label subtractionLa)
+    public static void setupTransactionContextMenu(ListView<Transaction> listView,MenuItem editItem,MenuItem deleateItem,
+                                                   TextField amountField,TextArea noteArea,TextField dateField,RadioButton rb1,RadioButton rb2,
+                                                   Label incomeLa ,Label expenditureLa,Label subtractionLa)
     {
         deleateItem.setOnAction((event) -> {
                 Transaction selected = listView.getSelectionModel().getSelectedItem();
@@ -343,6 +349,48 @@ public class App extends Application {
                 }
                 transactionRepository.deleateTransaction(selected.getId());
                 refreshList(listView,incomeLa,expenditureLa,subtractionLa);
+        });
+
+        editItem.setOnAction((event) -> {
+            Transaction selected = listView.getSelectionModel().getSelectedItem();
+            if(selected == null)
+            {
+                return;
+            }
+
+            if(selected.isIncome())rb2.setSelected(true);
+            else rb1.setSelected(true);
+            amountField.setText(String.valueOf(selected.getAmount()));
+            noteArea.setText(selected.getMemo());
+            dateField.setText(selected.getYear() + "-" + selected.getMonth() + "-"+ selected.getDay());
+        });
+    }
+
+    public static void updateButton(ListView<Transaction> listView,Button updateButton,Label income,Label expenditure,Label subtraction,
+                                 RadioButton rb2,TextField amountField,TextArea noteArea,TextField dateField) {
+        updateButton.setOnAction((event) -> {
+
+            Transaction selected = listView.getSelectionModel().getSelectedItem();
+            if(selected == null)return;
+
+            boolean isNumeric;
+            try {
+                amountField.setStyle("");
+                Integer.parseInt(amountField.getText());
+                isNumeric = true;
+            } catch (NumberFormatException var2) {
+                isNumeric = false;
+            }
+            if (isNumeric && changeStringDay(dateField.getText()) &&
+                    !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
+
+                Transaction updateTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText());
+                transactionRepository.updateTransaction(selected.getId(),updateTransaction);
+
+                amountField.clear();
+                noteArea.clear();
+                refreshList(listView,income,expenditure,subtraction);
+            }
         });
     }
 }

@@ -13,6 +13,22 @@ public class TransactionRepository {
     {
         transactionList.add(transaction);
     }
+
+    public boolean updateTransaction(int id,Transaction updateTransaction)
+    {
+        int i = 0;
+        for(Transaction transaction : getTransactionList())
+        {
+            if(transaction.getId() == id)
+            {
+                transactionList.set(i,updateTransaction);
+                return true;
+            }
+            i++;
+        }
+        return false;
+    }
+
     public boolean deleateTransaction(int id)
     {
         int i = 0;

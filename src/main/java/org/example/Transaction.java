@@ -1,7 +1,7 @@
 package org.example;
 
 public class Transaction {
-    private int id;
+    private final int id;
     private boolean isIncome;
     private int amount;
     private String memo;
