@@ -1,4 +1,5 @@
 package org.example;
+import java.nio.charset.Charset;
 import java.util.StringJoiner;
 import javafx.application.Application;
 import javafx.collections.ObservableList;
@@ -169,12 +170,15 @@ public class App extends Application {
         Button paypayButton = new Button("PayPayCSV読み込み");
         paypayCSV(listView,paypayButton,stage,income,expenditure,subtraction);
 
+        Button docomoBankButton = new Button("ドコモの銀行CSV読み込み");
+        docomoBankCSV(listView,docomoBankButton,stage,income,expenditure,subtraction);
+
         setupTransactionContextMenu(listView,editItem,deleteItem,amountField,noteArea,dateField,rb1,rb2,income,expenditure,subtraction);
 
         Button addReceiptButton = new Button("レシート読み込み");
-        addReceiptButton(listView,addReceiptButton,income,expenditure,subtraction);
+        addReceiptButton(stage,listView,addReceiptButton,income,expenditure,subtraction);
 
-        HBox buttonBox = new HBox(20,addButton,updateButton,paypayButton,addReceiptButton);
+        HBox buttonBox = new HBox(20,addButton,updateButton,paypayButton,docomoBankButton,addReceiptButton);
 
         VBox root = new VBox(title,dateButtonBox,textBox,fieldBox,buttonBox);
         Scene scene = new Scene(root,(double)400.0F, (double)600.0F);
@@ -284,14 +288,15 @@ public class App extends Application {
                 }
 
             try {
-                readPayPayCSV(listView, file, income, expenditure, subtraction);
+                readPayPayCSV(file);
+                refreshList(listView,income,expenditure,subtraction);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
         });
     }
 
-    public static void readPayPayCSV(ListView<Transaction> listView,File file,Label incomeLa ,Label expenditureLa,Label subtractionLa) throws IOException {
+    public static void readPayPayCSV(File file) throws IOException {
         String data = Files.readString(
                 file.toPath(), StandardCharsets.UTF_8
         );
@@ -336,10 +341,7 @@ public class App extends Application {
                 }
                 transactionRepository.addTransaction(newTransaction);
             }
-            refreshList(listView,incomeLa,expenditureLa,subtractionLa);
-
         }
-
     }
 
     public static void setupTransactionContextMenu(ListView<Transaction> listView,MenuItem editItem,MenuItem deleateItem,
@@ -399,19 +401,18 @@ public class App extends Application {
         });
     }
 
-    public static void addReceiptButton(ListView<Transaction> listView,Button addButton,Label incomeLa,Label expenditureLa,Label subtractionLa) throws IOException, InterruptedException {
+    public static void addReceiptButton(Stage stage,ListView<Transaction> listView,Button addButton,Label incomeLa,Label expenditureLa,Label subtractionLa) throws IOException, InterruptedException {
 
         addButton.setOnAction((event) -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("レシートとの写真を選択");
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("jpg","*.JPG"));
 
-            JFileChooser chooser = new JFileChooser();
-            int result = chooser.showOpenDialog(null); // 「開く」ダイアログを表示
-
-            if (result != JFileChooser.APPROVE_OPTION)
+            File file = fileChooser.showOpenDialog(stage);
+            if(file == null)
             {
                 return;
             }
-
-            File file = chooser.getSelectedFile();
             Transaction transaction = null;
             try {
                 transaction = receiptOcr.extractReceipt(transactionRepository.transactionList.size() + 1,file.toPath());
@@ -423,5 +424,75 @@ public class App extends Application {
                 throw new RuntimeException(e);
             }
         });
+    }
+
+    public static void docomoBankCSV(ListView<Transaction> listView,Button button,Stage stage,Label income ,Label expenditure,Label subtraction) {
+        button.setOnAction((event) -> {
+            FileChooser fileChooser = new FileChooser();
+
+            fileChooser.setTitle("ドコモの銀行の取引履歴を選択");
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSVファイル","*.csv"));
+
+            File file = fileChooser.showOpenDialog(stage);
+            if(file == null)
+            {
+                return;
+            }
+
+            try {
+                readDocomoBankCSV(file);
+                refreshList(listView,income,expenditure,subtraction);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+    public static void readDocomoBankCSV(File file) throws IOException {
+        String data = Files.readString(
+                file.toPath(), Charset.forName("Windows-31J")
+        );
+
+        if(data.startsWith("\uFEFF"))
+        {
+            data = data.substring(1);
+        }
+
+        CSVFormat format = CSVFormat.DEFAULT.builder()
+                .setHeader()
+                .setSkipHeaderRecord(true)
+                .get();
+
+        try(CSVParser parser = CSVParser.parse(data, format))
+        {
+            for(CSVRecord record : parser)
+            {
+                String date = record.get("日付");
+                date = date.split(" ")[0];
+                date = date.replace("/", "-");
+
+                String name = record.get("内容");
+
+                String expenditure = record.get("出金金額(円)");
+                String income = record.get("入金金額(円)");
+
+
+                Transaction newTransaction = null;
+                if(!expenditure.isEmpty())
+                {
+                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,false, Integer.parseInt(expenditure.replace(",", "")), name, date);
+
+                }
+                else if(expenditure.isEmpty())
+                {
+                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,true, Integer.parseInt(income.replace(",", "")), name, date);
+                }
+                else
+                {
+                    continue;
+                }
+                transactionRepository.addTransaction(newTransaction);
+            }
+        }
     }
 }
