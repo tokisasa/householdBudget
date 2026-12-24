@@ -13,7 +13,15 @@ public class TransactionRepository {
     {
         transactionList.add(transaction);
     }
+    public void addTransactionAll(List<Transaction> transactionList)
+    {
+        for(Transaction transaction : transactionList)
+        {
+            if(transaction == null)continue;
 
+            this.transactionList.add(transaction);
+        }
+    }
     public boolean updateTransaction(int id,Transaction updateTransaction)
     {
         int i = 0;

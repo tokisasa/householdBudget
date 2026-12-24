@@ -76,14 +76,10 @@ public class ReceiptOcr {
 
         JsonNode totalNode = receipt.path("total");
         Integer total = totalNode.isIntegralNumber() && totalNode.canConvertToInt()
-                ? totalNode.asInt() : null;
+                ? totalNode.asInt() : 0;
 
-        String result = "店舗名：" + store + "\n"
-                + "日付：" + dateSb + "\n"
-                + "合計金額：" + total + "\n";
 
-        Transaction transaction = new Transaction(id,true,total,store,dateSb.toString());
-        return transaction;
+        return new Transaction(id,true,total,store,dateSb.toString());
     }
 
 }
