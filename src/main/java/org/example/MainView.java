@@ -12,53 +12,53 @@ import javafx.scene.text.Font;
 import java.time.LocalDate;
 
 public class MainView {
-    private ListView<Transaction> listView = new ListView();
+    private final ListView<Transaction> listView = new ListView();
 
-    private MenuItem editItem = new MenuItem("編集");
-    private MenuItem deleteItem = new MenuItem("削除");
-    private ContextMenu menu = new ContextMenu(editItem,deleteItem);
+    private final MenuItem editItem = new MenuItem("編集");
+    private final MenuItem deleteItem = new MenuItem("削除");
+    private final ContextMenu menu = new ContextMenu(editItem,deleteItem);
 
-    private Label income = new Label("0");
-    private Label expenditure = new Label("0");
-    private Label subtraction = new Label("0");
-    private Label title = new Label("家計簿");
+    private final Label income = new Label("0");
+    private final Label expenditure = new Label("0");
+    private final Label subtraction = new Label("0");
+    private final Label title = new Label("家計簿");
 
-    private LocalDate today = LocalDate.now();
+    private final LocalDate today = LocalDate.now();
     private int year = today.getYear();
     private int mouth = today.getMonthValue();
-    private Label nowDateTitle = new Label(year + "年" + mouth + "月");
-    private Button upButton = new Button("→");
-    private Button downButton = new Button("←");
+    private final Label nowDateTitle = new Label(year + "年" + mouth + "月");
+    private final Button upButton = new Button("→");
+    private final Button downButton = new Button("←");
 
-    private Region dateSpacer1 = new Region();
-    private Region dateSpacer2 = new Region();
+    private final Region dateSpacer1 = new Region();
+    private final Region dateSpacer2 = new Region();
 
-    private Label expenditureTitle = new Label("支出");
-    private Label incomeTitle = new Label("収入");
-    private Label subtractionTitle = new Label("差し引き");
+    private final Label expenditureTitle = new Label("支出");
+    private final Label incomeTitle = new Label("収入");
+    private final Label subtractionTitle = new Label("差し引き");
 
-    private Label amountTitle = new Label("金額（円）");
-    private TextField amountField = new TextField();
-    private Region spacer1 = new Region();
-    private Region spacer2 = new Region();
+    private final Label amountTitle = new Label("金額（円）");
+    private final TextField amountField = new TextField();
+    private final Region spacer1 = new Region();
+    private final Region spacer2 = new Region();
 
-    private Label noteTitle = new Label("メモ");
-    private TextArea noteArea = new TextArea();
+    private final Label noteTitle = new Label("メモ");
+    private final TextArea noteArea = new TextArea();
 
-    private Label dateTitle = new Label("日付");
-    private TextField dateField = new TextField(today.getYear() + "-" + today.getMonthValue() + "-" + today.getDayOfMonth());
+    private final Label dateTitle = new Label("日付");
+    private final TextField dateField = new TextField(today.getYear() + "-" + today.getMonthValue() + "-" + today.getDayOfMonth());
 
-    private ToggleGroup group = new ToggleGroup();
-    private RadioButton rb1 = new RadioButton("支出");
-    private RadioButton rb2 = new RadioButton("収入");
+    private final ToggleGroup group = new ToggleGroup();
+    private final RadioButton rb1 = new RadioButton("支出");
+    private final RadioButton rb2 = new RadioButton("収入");
 
-    private Button addButton = new Button("保存");
-    private Button updateButton = new Button("更新");
-    private Button paypayButton = new Button("PayPayCSV読み込み");
-    private Button docomoBankButton = new Button("ドコモの銀行CSV読み込み");
-    private Button addReceiptButton = new Button("レシート読み込み");
+    private final Button addButton = new Button("保存");
+    private final Button updateButton = new Button("更新");
+    private final Button paypayButton = new Button("PayPayCSV読み込み");
+    private final Button docomoBankButton = new Button("ドコモの銀行CSV読み込み");
+    private final Button addReceiptButton = new Button("レシート読み込み");
 
-    VBox root = new VBox(10);
+    VBox root;
     MainView()
     {
         listView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);

@@ -32,6 +32,7 @@ public class CSVReader {
 
         try(CSVParser parser = CSVParser.parse(data, format))
         {
+            int i = 0;
             for(CSVRecord record : parser)
             {
                 String date = record.get("日付");
@@ -47,18 +48,14 @@ public class CSVReader {
                 Transaction newTransaction;
                 if(!expenditure.isEmpty())
                 {
-                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,false, Integer.parseInt(expenditure.replace(",", "")), name, date);
+                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1 + i,false, Integer.parseInt(expenditure.replace(",", "")), name, date);
 
                 }
-                else if(expenditure.isEmpty())
-                {
-                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,true, Integer.parseInt(income.replace(",", "")), name, date);
-                }
-                else
-                {
-                    continue;
+                else {
+                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1 + i,true, Integer.parseInt(income.replace(",", "")), name, date);
                 }
                 transactionList.add(newTransaction);
+                i++;
             }
         }
 
@@ -84,6 +81,7 @@ public class CSVReader {
 
         try(CSVParser parser = CSVParser.parse(data, format))
         {
+            int i = 0;
             for(CSVRecord record : parser)
             {
                 String date = record.get("取引日");
@@ -98,19 +96,17 @@ public class CSVReader {
 
 
                 Transaction newTransaction = null;
-                if(type.equals("チャージ"))
-                {
-                    continue;
-                }
-                else if(type.equals("支払い"))
-                {
-                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,false, Integer.parseInt(expenditure.replace(",", "")), name, date);
-                }
-                else if(type.equals("受け取り"))
-                {
-                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,true, Integer.parseInt(income.replace(",", "")), name, date);
+                switch (type) {
+                    case "チャージ" -> {
+                        continue;
+                    }
+                    case "支払い" ->
+                            newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1 + i, false, Integer.parseInt(expenditure.replace(",", "")), name, date);
+                    case "受け取り" ->
+                            newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1 + i, true, Integer.parseInt(income.replace(",", "")), name, date);
                 }
                 transactionList.add(newTransaction);
+                i++;
             }
         }
         return transactionList;

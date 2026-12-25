@@ -11,8 +11,6 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import javafx.scene.control.MenuItem;
 
 
@@ -24,6 +22,7 @@ public class App extends Application {
 
 
     public void start(Stage stage){
+        transactionRepository.init();
         refreshList();
 
 
@@ -49,7 +48,7 @@ public class App extends Application {
 
 
 
-        Scene scene = new Scene(mainView.getRoot(),(double)600.0F, (double)800.0F);
+        Scene scene = new Scene(mainView.getRoot(),600.0F,800.0F);
         stage.setScene(scene);
         stage.show();
     }
@@ -148,7 +147,7 @@ public class App extends Application {
         listView.getItems().clear();
         int totalIncome = 0;
         int totalExpenditure = 0;
-        for(Transaction transaction : transactionRepository.getNowMouth(year,mouth))
+        for(Transaction transaction : transactionRepository.getTransactionsByMonth(year,mouth))
         {
             if(transaction.isIncome())
             {
@@ -231,7 +230,7 @@ public class App extends Application {
                 {
                     return;
                 }
-                transactionRepository.deleateTransaction(selected.getId());
+                transactionRepository.deleteTransaction(selected.getId());
                 refreshList();
         });
 
@@ -296,14 +295,12 @@ public class App extends Application {
             {
                 return;
             }
-            Transaction transaction = null;
+            Transaction transaction;
             try {
-                transaction = receiptOcr.extractReceipt(transactionRepository.transactionList.size() + 1,file.toPath());
+                transaction = receiptOcr.extractReceipt(transactionRepository.getTransactionList().size() + 1,file.toPath());
                 transactionRepository.addTransaction(transaction);
                 refreshList();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            } catch (InterruptedException e) {
+            } catch (IOException | InterruptedException e) {
                 throw new RuntimeException(e);
             }
         });

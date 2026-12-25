@@ -75,7 +75,7 @@ public class ReceiptOcr {
         }
 
         JsonNode totalNode = receipt.path("total");
-        Integer total = totalNode.isIntegralNumber() && totalNode.canConvertToInt()
+        int total = totalNode.isIntegralNumber() && totalNode.canConvertToInt()
                 ? totalNode.asInt() : 0;
 
 
