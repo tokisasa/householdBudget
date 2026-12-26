@@ -99,6 +99,7 @@ public class App extends Application {
         TextArea noteArea = mainView.getNoteArea();
         TextField dateField = mainView.getDateField();
         addButton.setOnAction((event) -> {
+            String category = mainView.getCategory().getValue();
 
             boolean isNumeric;
             try {
@@ -113,7 +114,7 @@ public class App extends Application {
             if (isNumeric && changeStringDay(dateField.getText()) &&
                     !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
 
-                Transaction newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText());
+                Transaction newTransaction = new Transaction(-1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText(),category);
                 transactionRepository.addTransaction(newTransaction);
 
                 amountField.clear();
@@ -175,7 +176,7 @@ public class App extends Application {
             if(file == null)return;
 
             try {
-                List<Transaction> transactionList = csvReader.readPayPayCSV(file,transactionRepository);
+                List<Transaction> transactionList = csvReader.readPayPayCSV(file);
                 transactionRepository.addTransactionAll(transactionList);
                 refreshList();
             } catch (IOException e) {
@@ -195,7 +196,7 @@ public class App extends Application {
             }
 
             try {
-                List<Transaction> transactionList = csvReader.readDocomoBankCSV(file,transactionRepository);
+                List<Transaction> transactionList = csvReader.readDocomoBankCSV(file);
                 transactionRepository.addTransactionAll(transactionList);
                 refreshList();
             } catch (IOException e) {
@@ -222,6 +223,7 @@ public class App extends Application {
         TextField dateField = mainView.getDateField();
         RadioButton rb1 = mainView.getRb1();
         RadioButton rb2 = mainView.getRb2();
+        ComboBox<String> category = mainView.getCategory();
 
         ListView<Transaction> listView = mainView.getListView();
         deleteItem.setOnAction((event) -> {
@@ -235,14 +237,25 @@ public class App extends Application {
         });
 
         editItem.setOnAction((event) -> {
+            System.out.println("編集ボタンが押された");
             Transaction selected = listView.getSelectionModel().getSelectedItem();
+
             if(selected == null)
             {
+                System.out.println("取引が選択されていない");
                 return;
             }
 
+
+            System.out.println("カテゴリー：" + selected.getCategory());
             if(selected.isIncome())rb2.setSelected(true);
             else rb1.setSelected(true);
+            System.out.println("取得したカテゴリー：" + selected.getCategory());
+
+            category.setValue(selected.getCategory());
+
+            System.out.println("設定後のカテゴリー：" + category.getValue());
+            System.out.println("カテゴリー一覧：" + category.getItems());
             amountField.setText(String.valueOf(selected.getAmount()));
             noteArea.setText(selected.getMemo());
             dateField.setText(selected.getYear() + "-" + selected.getMonth() + "-"+ selected.getDay());
@@ -258,6 +271,7 @@ public class App extends Application {
         ListView<Transaction> listView = mainView.getListView();
 
         updateButton.setOnAction((event) -> {
+            String category = mainView.getCategory().getValue();
 
             Transaction selected = listView.getSelectionModel().getSelectedItem();
             if(selected == null)return;
@@ -273,7 +287,7 @@ public class App extends Application {
             if (isNumeric && changeStringDay(dateField.getText()) &&
                     !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
 
-                Transaction updateTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText());
+                Transaction updateTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText(),category);
                 transactionRepository.updateTransaction(selected.getId(),updateTransaction);
 
                 amountField.clear();
@@ -297,7 +311,7 @@ public class App extends Application {
             }
             Transaction transaction;
             try {
-                transaction = receiptOcr.extractReceipt(transactionRepository.getTransactionList().size() + 1,file.toPath());
+                transaction = receiptOcr.extractReceipt(file.toPath());
                 transactionRepository.addTransaction(transaction);
                 refreshList();
             } catch (IOException | InterruptedException e) {

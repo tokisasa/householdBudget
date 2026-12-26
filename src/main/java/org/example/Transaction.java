@@ -1,16 +1,16 @@
 package org.example;
 
 public class Transaction {
-    private  int id;
-    private boolean isIncome;
-    private int amount;
-    private String memo;
-    private int year;
-    private int month;
-    private int day;
+    private int id;
+    private final boolean isIncome;
+    private final int amount;
+    private final String memo;
+    private final int year;
+    private final int month;
+    private final int day;
+    private final String category;
 
-
-    public Transaction(int id,boolean isIncome,int amount,String memo,String date)
+    public Transaction(int id,boolean isIncome,int amount,String memo,String date,String category)
     {
         this.id = id;
         this.isIncome = isIncome;
@@ -22,28 +22,12 @@ public class Transaction {
         this.month = Integer.parseInt(splitDate[1]);
         this.day = Integer.parseInt(splitDate[2]);
 
+        this.category = category;
     }
 
     public void setId(int id)
     {
         this.id = id;
-    }
-    public void setIncome(boolean income) {
-        isIncome = income;
-    }
-    public void setAmount(int amount) {
-        this.amount = amount;
-    }
-
-    public void setDate(String date) {
-        String[] splitDate = date.split(",");
-        this.year = Integer.parseInt(splitDate[0]);
-        this.month = Integer.parseInt(splitDate[1]);
-        this.day = Integer.parseInt(splitDate[2]);
-    }
-
-    public void setMemo(String memo) {
-        this.memo = memo;
     }
 
     @Override
@@ -75,4 +59,6 @@ public class Transaction {
     public String getMemo() {
         return memo;
     }
+
+    public String getCategory() {return category;}
 }

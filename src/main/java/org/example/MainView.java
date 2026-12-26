@@ -48,6 +48,8 @@ public class MainView {
     private final Label dateTitle = new Label("日付");
     private final TextField dateField = new TextField(today.getYear() + "-" + today.getMonthValue() + "-" + today.getDayOfMonth());
 
+    private final ComboBox<String> category = new ComboBox<>();
+
     private final ToggleGroup group = new ToggleGroup();
     private final RadioButton rb1 = new RadioButton("支出");
     private final RadioButton rb2 = new RadioButton("収入");
@@ -57,6 +59,7 @@ public class MainView {
     private final Button paypayButton = new Button("PayPayCSV読み込み");
     private final Button docomoBankButton = new Button("ドコモの銀行CSV読み込み");
     private final Button addReceiptButton = new Button("レシート読み込み");
+
 
     VBox root;
     MainView()
@@ -86,6 +89,16 @@ public class MainView {
         VBox expenditureBox = new VBox(expenditureTitle, expenditure);
         VBox incomeBox = new VBox(incomeTitle, income);
         VBox subtractionBox = new VBox(subtractionTitle,subtraction);
+
+
+        category.getItems().addAll(
+                "食費",
+                "交通費",
+                "娯楽費",
+                "日用品",
+                "その他"
+        );
+        category.setPromptText("カテゴリーを選択");
 
         amountField.setPromptText("金額");
         amountField.textProperty().addListener((obs, oldVal, newVal) -> {
@@ -122,6 +135,7 @@ public class MainView {
         VBox fieldBox = new VBox(
                 listView,
                 hbox,
+                category,
                 amountTitle,amountField,
                 noteTitle,noteArea,
                 dateTitle,dateField
@@ -186,6 +200,8 @@ public class MainView {
     {
         return dateField;
     }
+
+    public ComboBox<String> getCategory() {return category;}
 
     public Button getAddButton(){return addButton;}
     public RadioButton getRb1(){return rb1;}

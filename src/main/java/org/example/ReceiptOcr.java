@@ -15,7 +15,7 @@ public class ReceiptOcr {
     private static final String OLLAMA_URL = "http://localhost:11434/api/chat";
     private static final String MODEL = "qwen3-vl:8b";
 
-    public Transaction extractReceipt(int id,Path imagePath) throws IOException, InterruptedException {
+    public Transaction extractReceipt(Path imagePath) throws IOException, InterruptedException {
         byte[] imageBytes = Files.readAllBytes(imagePath);
         String base64 = Base64.getEncoder().encodeToString(imageBytes);
 
@@ -78,8 +78,9 @@ public class ReceiptOcr {
         int total = totalNode.isIntegralNumber() && totalNode.canConvertToInt()
                 ? totalNode.asInt() : 0;
 
+        String category = "その他";
 
-        return new Transaction(id,true,total,store,dateSb.toString());
+        return new Transaction(-1,true,total,store,dateSb.toString(),category);
     }
 
 }

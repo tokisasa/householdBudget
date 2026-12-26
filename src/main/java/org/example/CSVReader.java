@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CSVReader {
-    public List<Transaction> readDocomoBankCSV(File file, TransactionRepository transactionRepository) throws IOException {
+    public List<Transaction> readDocomoBankCSV(File file) throws IOException {
         List<Transaction> transactionList = new ArrayList<>();
 
         String data = Files.readString(
@@ -32,7 +32,6 @@ public class CSVReader {
 
         try(CSVParser parser = CSVParser.parse(data, format))
         {
-            int i = 0;
             for(CSVRecord record : parser)
             {
                 String date = record.get("日付");
@@ -43,26 +42,25 @@ public class CSVReader {
 
                 String expenditure = record.get("出金金額(円)");
                 String income = record.get("入金金額(円)");
-
+                String category = "その他";
 
                 Transaction newTransaction;
                 if(!expenditure.isEmpty())
                 {
-                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1 + i,false, Integer.parseInt(expenditure.replace(",", "")), name, date);
+                    newTransaction = new Transaction(-1,false, Integer.parseInt(expenditure.replace(",", "")), name, date,category);
 
                 }
                 else {
-                    newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1 + i,true, Integer.parseInt(income.replace(",", "")), name, date);
+                    newTransaction = new Transaction(-1,true, Integer.parseInt(income.replace(",", "")), name, date,category);
                 }
                 transactionList.add(newTransaction);
-                i++;
             }
         }
 
         return transactionList;
     }
 
-    public List<Transaction> readPayPayCSV(File file,TransactionRepository transactionRepository) throws IOException {
+    public List<Transaction> readPayPayCSV(File file) throws IOException {
         List<Transaction> transactionList = new ArrayList<>();
 
         String data = Files.readString(
@@ -94,16 +92,16 @@ public class CSVReader {
                 String expenditure = record.get("出金金額（円）");
                 String income = record.get("入金金額（円）");
 
-
+                String category = "その他";
                 Transaction newTransaction = null;
                 switch (type) {
                     case "チャージ" -> {
                         continue;
                     }
                     case "支払い" ->
-                            newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1 + i, false, Integer.parseInt(expenditure.replace(",", "")), name, date);
+                            newTransaction = new Transaction(-1, false, Integer.parseInt(expenditure.replace(",", "")), name, date,category);
                     case "受け取り" ->
-                            newTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1 + i, true, Integer.parseInt(income.replace(",", "")), name, date);
+                            newTransaction = new Transaction(-1, true, Integer.parseInt(income.replace(",", "")), name, date,category);
                 }
                 transactionList.add(newTransaction);
                 i++;
