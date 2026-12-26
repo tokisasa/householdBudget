@@ -156,6 +156,45 @@ public class TransactionRepository {
         return result;
     }
 
+    //カテゴリー別の合計
+    public int getTransactionsByCategoryAndMouth(int searchYear,int searchMonth,String serchCategory)
+    {
+        ArrayList<Transaction> result = new ArrayList<>();
+        int total = 0;
+        String sql = "SELECT id,isIncome,amount,memo,year,month,day,category FROM transactions " +
+                "WHERE year = ? AND month = ? AND category = ?";
+
+        try(Connection conn = DriverManager.getConnection("jdbc:sqlite:transactions.db");
+            PreparedStatement ps = conn.prepareStatement(sql))
+        {
+            ps.setInt(1,searchYear);
+            ps.setInt(2,searchMonth);
+            ps.setString(3,serchCategory);
+
+            ResultSet rs =  ps.executeQuery();
+
+            while(rs.next())
+            {
+                int id = rs.getInt("id");
+                boolean isIncome = rs.getInt("isIncome") == 1;
+                int amount = rs.getInt("amount");
+                String memo = rs.getString("memo");
+                int year = rs.getInt("year");
+                int month = rs.getInt("month");
+                int day = rs.getInt("day");
+                String date = String.format("%04d-%02d-%02d", year, month, day);
+                String category = rs.getString("category");
+
+                if(!isIncome)total += amount;
+            }
+        }
+        catch (SQLException e) {
+            System.out.println("検索に失敗しました。" + e.getMessage());
+        }
+
+        return total;
+    }
+
     public void init()
     {
         String sql = """

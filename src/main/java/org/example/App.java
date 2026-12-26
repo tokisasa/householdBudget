@@ -164,6 +164,18 @@ public class App extends Application {
         income.setText("¥" + totalIncome);
         expenditure.setText("¥" + totalExpenditure);
         subtraction.setText("¥" + (totalIncome - totalExpenditure));
+
+
+        String[] categorys = {"食費", "交通費", "娯楽費", "日用品", "その他"};
+
+        mainView.clearCategoryBox();
+        for(String category : categorys)
+        {
+            int total = transactionRepository.getTransactionsByCategoryAndMouth(year,mouth,category);
+
+            if(total == 0)continue;
+            mainView.addCategoryExpenditure(category,total);
+        }
     }
 
     //CSV

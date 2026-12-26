@@ -12,7 +12,7 @@ import javafx.scene.text.Font;
 import java.time.LocalDate;
 
 public class MainView {
-    private final ListView<Transaction> listView = new ListView();
+    private final ListView<Transaction> listView = new ListView<>();
 
     private final MenuItem editItem = new MenuItem("編集");
     private final MenuItem deleteItem = new MenuItem("削除");
@@ -48,6 +48,7 @@ public class MainView {
     private final Label dateTitle = new Label("日付");
     private final TextField dateField = new TextField(today.getYear() + "-" + today.getMonthValue() + "-" + today.getDayOfMonth());
 
+    private final Label categoryTitle = new Label("カテゴリー別支出");
     private final ComboBox<String> category = new ComboBox<>();
 
     private final ToggleGroup group = new ToggleGroup();
@@ -59,7 +60,7 @@ public class MainView {
     private final Button paypayButton = new Button("PayPayCSV読み込み");
     private final Button docomoBankButton = new Button("ドコモの銀行CSV読み込み");
     private final Button addReceiptButton = new Button("レシート読み込み");
-
+    private VBox categoryBox = new VBox();
 
     VBox root;
     MainView()
@@ -68,7 +69,13 @@ public class MainView {
 
         listView.setContextMenu(menu);
 
+
         title.setFont(Font.font(20));
+
+        //カテゴリー系
+        categoryTitle.setFont(Font.font(15));
+        categoryBox = new VBox();
+
         nowDateTitle.setFont(Font.font(15));
 
         HBox.setHgrow(dateSpacer1, Priority.ALWAYS);
@@ -99,6 +106,7 @@ public class MainView {
                 "その他"
         );
         category.setPromptText("カテゴリーを選択");
+
 
         amountField.setPromptText("金額");
         amountField.textProperty().addListener((obs, oldVal, newVal) -> {
@@ -144,7 +152,7 @@ public class MainView {
 
         HBox buttonBox = new HBox(20,addButton,updateButton,paypayButton,docomoBankButton,addReceiptButton);
 
-        root = new VBox(title,dateButtonBox,textBox,fieldBox,buttonBox);
+        root = new VBox(title,dateButtonBox,textBox,categoryTitle,categoryBox,fieldBox,buttonBox);
     }
 
     public void incrementMouth()
@@ -166,6 +174,20 @@ public class MainView {
             mouth = 12;
         }
     }
+
+    public void addCategoryExpenditure(String name,int amount)
+    {
+        Label categoryTitle = new Label( "          ・ " + name + " : " + amount + "円");
+        categoryTitle.setFont(Font.font(15));
+
+        categoryBox.getChildren().add(categoryTitle);
+    }
+
+    public void clearCategoryBox()
+    {
+        categoryBox.getChildren().clear();
+    }
+
 
     public ListView<Transaction> getListView() {return listView;}
 
