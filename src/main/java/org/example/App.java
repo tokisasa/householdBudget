@@ -1,4 +1,5 @@
 package org.example;
+import java.util.ArrayList;
 import java.util.List;
 
 import javafx.application.Application;
@@ -168,13 +169,24 @@ public class App extends Application {
 
         String[] categorys = {"食費", "交通費", "娯楽費", "日用品", "その他"};
 
+        record CategoryTotal(String category, int amount) {};
+        List<CategoryTotal> categoryTotals = new ArrayList<>();
         mainView.clearCategoryBox();
+        int total = 0;
         for(String category : categorys)
         {
-            int total = transactionRepository.getTransactionsByCategoryAndMouth(year,mouth,category);
+            int amount = transactionRepository.getTransactionsByCategoryAndMouth(year,mouth,category);
 
-            if(total == 0)continue;
-            mainView.addCategoryExpenditure(category,total);
+            if(amount == 0)continue;
+            categoryTotals.add(new CategoryTotal(category,amount));
+            total += amount;
+        }
+        for(CategoryTotal categoryTotal : categoryTotals)
+        {
+            String category = categoryTotal.category();
+            int amount = categoryTotal.amount();
+            double ratio = (total == 0) ? 0.0 : (double) amount / total;
+            mainView.addCategoryExpenditure(category,amount,ratio);
         }
     }
 

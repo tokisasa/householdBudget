@@ -159,7 +159,6 @@ public class TransactionRepository {
     //カテゴリー別の合計
     public int getTransactionsByCategoryAndMouth(int searchYear,int searchMonth,String serchCategory)
     {
-        ArrayList<Transaction> result = new ArrayList<>();
         int total = 0;
         String sql = "SELECT id,isIncome,amount,memo,year,month,day,category FROM transactions " +
                 "WHERE year = ? AND month = ? AND category = ?";
