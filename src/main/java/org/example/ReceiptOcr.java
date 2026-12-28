@@ -9,6 +9,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.Base64;
 
 public class ReceiptOcr {
@@ -61,18 +62,8 @@ public class ReceiptOcr {
         JsonNode receipt = mapper.readTree(answer);
         String store = receipt.path("store").asText(null);
         String date = receipt.path("date").asText(null);
-        StringBuilder dateSb = new StringBuilder(date);
-        if(date != null)
-        {
-            for(int i = 0;i < dateSb.length();++i)
-            {
-                if(dateSb.charAt(i) == '/' || dateSb.charAt(i) == '.' ||
-                        dateSb.charAt(i) == '年' ||  dateSb.charAt(i) == '月' ||  dateSb.charAt(i) == '日')
-                {
-                    dateSb.setCharAt(i,'-');
-                }
-            }
-        }
+        if(date == null)date = LocalDate.now().toString();
+        date = date.replaceAll("[/.年月]", "-").replace("日", "");
 
         JsonNode totalNode = receipt.path("total");
         int total = totalNode.isIntegralNumber() && totalNode.canConvertToInt()
@@ -80,7 +71,7 @@ public class ReceiptOcr {
 
         String category = "その他";
 
-        return new Transaction(-1,false,total,store,dateSb.toString(),category);
+        return new Transaction(-1,false,total,store,date,category);
     }
 
 }
