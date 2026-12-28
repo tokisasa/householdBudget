@@ -40,14 +40,30 @@ public class TransactionRepository {
         }
     }
 
-    public void addTransactionAll(List<Transaction> transactionList)
+    public int addTransactionAll(List<Transaction> transactionList)
     {
+        List<Transaction> getTransactionsList = getTransactionList();
+
+        int addNum = 0;
         for(Transaction transaction : transactionList)
         {
             if(transaction == null)continue;
 
+            boolean isSame = false;
+            for(Transaction e : getTransactionsList)
+            {
+                if(e.isSame(transaction))
+                {
+                    isSame = true;
+                    break;
+                }
+            }
+            if(isSame)continue;
+
             addTransaction(transaction);
+            addNum++;
         }
+        return addNum;
     }
 
     public void updateTransaction(int id,Transaction updateTransaction)

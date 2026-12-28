@@ -36,6 +36,15 @@ public class Transaction {
         else return "支出 : " + "-" + amount + "円 " + "メモ : " + memo + "　日付 : " + year + " / " + month + " / " + day;
     }
 
+    public boolean isSame(Transaction other) {
+        return isIncome == other.isIncome
+                && amount == other.amount
+                && year == other.year
+                && month == other.month
+                && day == other.day
+                && java.util.Objects.equals(memo, other.memo);
+    }
+
     public int getId(){return id;}
     public boolean isIncome() {
         return isIncome;
@@ -61,4 +70,6 @@ public class Transaction {
     }
 
     public String getCategory() {return category;}
+
+
 }

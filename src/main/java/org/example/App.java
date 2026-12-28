@@ -216,8 +216,10 @@ public class App extends Application {
 
             try {
                 List<Transaction> transactionList = csvReader.readPayPayCSV(file);
-                transactionRepository.addTransactionAll(transactionList);
+                int addNum = transactionRepository.addTransactionAll(transactionList);
                 refreshList();
+                new Alert(Alert.AlertType.INFORMATION,addNum+"件を追加しました。").showAndWait();
+
             } catch (IOException | IllegalArgumentException e) {
                 showError("CSVを読み込めませんでした","選んだファイルがただしいか確認してください。");
                 throw new RuntimeException(e);
