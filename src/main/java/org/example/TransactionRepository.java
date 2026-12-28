@@ -36,7 +36,7 @@ public class TransactionRepository {
         }
         catch (SQLException e)
         {
-            System.out.print("DBの追加に失敗しました。" + e.getMessage());
+            throw new RuntimeException("DBの追加に失敗しました。", e);
         }
     }
 
@@ -70,23 +70,26 @@ public class TransactionRepository {
         }
         catch (SQLException e)
         {
-            System.out.println("更新に失敗しました。" + e.getMessage());
+            throw new RuntimeException("DBの追加に失敗しました。", e);
         }
     }
 
-    public void deleteTransaction(int id)
+    public void deleteTransaction(List<Transaction> transactionList)
     {
         String sql = "DELETE FROM transactions WHERE id = ?";
 
         try(Connection conn = DriverManager.getConnection("jdbc:sqlite:transactions.db");
             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            ps.setInt(1,id);
-            ps.executeUpdate();
+            for(Transaction transaction : transactionList)
+            {
+                ps.setInt(1,transaction.getId());
+                ps.executeUpdate();
+            }
         }
         catch (SQLException e)
         {
-            System.out.println("削除に失敗しました。" + e.getMessage());
+            throw new RuntimeException("DBの追加に失敗しました。", e);
         }
     }
 
@@ -115,7 +118,7 @@ public class TransactionRepository {
         }
         catch (SQLException e)
         {
-            System.out.print("DBの取得に失敗しました。" + e.getMessage());
+            throw new RuntimeException("DBの追加に失敗しました。", e);
         }
 
         return result;
@@ -150,7 +153,7 @@ public class TransactionRepository {
             }
         }
         catch (SQLException e) {
-            System.out.println("検索に失敗しました。" + e.getMessage());
+            throw new RuntimeException("DBの追加に失敗しました。", e);
         }
 
         return result;
@@ -188,7 +191,7 @@ public class TransactionRepository {
             }
         }
         catch (SQLException e) {
-            System.out.println("検索に失敗しました。" + e.getMessage());
+            throw new RuntimeException("DBの追加に失敗しました。", e);
         }
 
         return total;
@@ -216,7 +219,7 @@ public class TransactionRepository {
         }
         catch(SQLException e)
         {
-            System.out.println("DBの準備に失敗しました。" + e.getMessage());
+            throw new RuntimeException("DBの準備に失敗しました。", e);
         }
     }
 

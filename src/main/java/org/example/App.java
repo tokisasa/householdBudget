@@ -109,6 +109,7 @@ public class App extends Application {
                 isNumeric = true;
             } catch (NumberFormatException var2) {
                 isNumeric = false;
+                showError("ほぞんできませんでした","金額・メモ・日付を確認してください。\n日付は 20YY-MM-DD の形です。");
             }
 
 
@@ -116,7 +117,13 @@ public class App extends Application {
                     !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
 
                 Transaction newTransaction = new Transaction(-1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText(),category);
-                transactionRepository.addTransaction(newTransaction);
+                try {
+                    transactionRepository.addTransaction(newTransaction);
+                } catch (RuntimeException e) {
+                    e.printStackTrace();
+                    showError("保存できませんでした", e.getMessage());
+                    return;
+                }
 
                 amountField.clear();
                 noteArea.clear();
@@ -149,18 +156,25 @@ public class App extends Application {
         listView.getItems().clear();
         int totalIncome = 0;
         int totalExpenditure = 0;
-        for(Transaction transaction : transactionRepository.getTransactionsByMonth(year,mouth))
-        {
-            if(transaction.isIncome())
+        try {
+            for(Transaction transaction : transactionRepository.getTransactionsByMonth(year,mouth))
             {
-                totalIncome += transaction.getAmount();
+                if(transaction.isIncome())
+                {
+                    totalIncome += transaction.getAmount();
+                }
+                else
+                {
+                    totalExpenditure += transaction.getAmount();
+                }
+                listView.getItems().add(transaction);
             }
-            else
-            {
-                totalExpenditure += transaction.getAmount();
-            }
-            listView.getItems().add(transaction);
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            showError("画面の更新ができませんでした", e.getMessage());
+            return;
         }
+
 
         income.setText("¥" + totalIncome);
         expenditure.setText("¥" + totalExpenditure);
@@ -204,7 +218,8 @@ public class App extends Application {
                 List<Transaction> transactionList = csvReader.readPayPayCSV(file);
                 transactionRepository.addTransactionAll(transactionList);
                 refreshList();
-            } catch (IOException e) {
+            } catch (IOException | IllegalArgumentException e) {
+                showError("CSVを読み込めませんでした","選んだファイルがただしいか確認してください。");
                 throw new RuntimeException(e);
             }
         });
@@ -224,7 +239,8 @@ public class App extends Application {
                 List<Transaction> transactionList = csvReader.readDocomoBankCSV(file);
                 transactionRepository.addTransactionAll(transactionList);
                 refreshList();
-            } catch (IOException e) {
+            } catch (IOException | IllegalArgumentException e) {
+                showError("CSVを読み込めませんでした","選んだファイルがただしいか確認してください。");
                 throw new RuntimeException(e);
             }
 
@@ -252,12 +268,23 @@ public class App extends Application {
 
         ListView<Transaction> listView = mainView.getListView();
         deleteItem.setOnAction((event) -> {
-                Transaction selected = listView.getSelectionModel().getSelectedItem();
-                if(selected == null)
+                List<Transaction> selectedList = listView.getSelectionModel().getSelectedItems();
+                if(selectedList.isEmpty())
                 {
                     return;
                 }
-                transactionRepository.deleteTransaction(selected.getId());
+
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "この取引を削除しますか？");
+                if (alert.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+
+
+                try {
+                    transactionRepository.deleteTransaction(selectedList);
+                } catch (RuntimeException e) {
+                    e.printStackTrace();
+                    showError("削除できませんでした", e.getMessage());
+                    return;
+                }
                 refreshList();
         });
 
@@ -301,12 +328,22 @@ public class App extends Application {
                 isNumeric = true;
             } catch (NumberFormatException var2) {
                 isNumeric = false;
+                showError("ほぞんできませんでした","金額・メモ・日付を確認してください。\n日付は 20YY-MM-DD の形です。");
             }
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "この取引を更新しますか？");
+            if (alert.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+
             if (isNumeric && changeStringDay(dateField.getText()) &&
                     !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
 
                 Transaction updateTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText(),category);
-                transactionRepository.updateTransaction(updateId,updateTransaction);
+                try {
+                    transactionRepository.updateTransaction(updateId,updateTransaction);
+                } catch (RuntimeException e) {
+                    e.printStackTrace();
+                    showError("更新できませんでした", e.getMessage());
+                    return;
+                }
 
                 updateId = -1;
                 amountField.clear();
@@ -335,8 +372,18 @@ public class App extends Application {
                 transactionRepository.addTransaction(transaction);
                 refreshList();
             } catch (IOException | InterruptedException e) {
+                showError("レシートの読み取りがうまくいきませんでした", "正面から鮮明な写真を送ってください");
                 throw new RuntimeException(e);
             }
         });
+    }
+
+    public static void showError(String hearder,String message)
+    {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("エラー");
+        alert.setHeaderText(hearder);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }
