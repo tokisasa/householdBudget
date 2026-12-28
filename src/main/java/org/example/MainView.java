@@ -34,7 +34,7 @@ public class MainView {
     private final TextArea noteArea = new TextArea();
 
     private final Label dateTitle = new Label("日付");
-    private final TextField dateField = new TextField(today.getYear() + "-" + today.getMonthValue() + "-" + today.getDayOfMonth());
+    private final TextField dateField = new TextField(today.toString());
 
     private final ComboBox<String> category = new ComboBox<>();
 
@@ -46,7 +46,7 @@ public class MainView {
     private final Button paypayButton = new Button("PayPayCSV読み込み");
     private final Button docomoBankButton = new Button("ドコモの銀行CSV読み込み");
     private final Button addReceiptButton = new Button("レシート読み込み");
-    private VBox categoryBox;
+    private final VBox categoryBox;
 
     VBox root;
     MainView()

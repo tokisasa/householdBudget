@@ -20,7 +20,7 @@ public class App extends Application {
     static ReceiptOcr receiptOcr = new ReceiptOcr();
     static CSVReader csvReader = new CSVReader();
     static MainView mainView = new MainView();
-
+    static int updateId = -1;
 
     public void start(Stage stage){
         transactionRepository.init();
@@ -169,7 +169,7 @@ public class App extends Application {
 
         String[] categorys = {"食費", "交通費", "娯楽費", "日用品", "その他"};
 
-        record CategoryTotal(String category, int amount) {};
+        record CategoryTotal(String category, int amount) {}
         List<CategoryTotal> categoryTotals = new ArrayList<>();
         mainView.clearCategoryBox();
         int total = 0;
@@ -261,7 +261,6 @@ public class App extends Application {
         });
 
         editItem.setOnAction((event) -> {
-            System.out.println("編集ボタンが押された");
             Transaction selected = listView.getSelectionModel().getSelectedItem();
 
             if(selected == null)
@@ -271,18 +270,14 @@ public class App extends Application {
             }
 
 
-            System.out.println("カテゴリー：" + selected.getCategory());
             if(selected.isIncome())rb2.setSelected(true);
             else rb1.setSelected(true);
-            System.out.println("取得したカテゴリー：" + selected.getCategory());
-
             category.setValue(selected.getCategory());
-
-            System.out.println("設定後のカテゴリー：" + category.getValue());
-            System.out.println("カテゴリー一覧：" + category.getItems());
             amountField.setText(String.valueOf(selected.getAmount()));
             noteArea.setText(selected.getMemo());
-            dateField.setText(selected.getYear() + "-" + selected.getMonth() + "-"+ selected.getDay());
+            dateField.setText(String.format("%04d-%02d-%02d",selected.getYear(), selected.getMonth(), selected.getDay()));
+
+            updateId = selected.getId();
         });
     }
 
@@ -297,8 +292,7 @@ public class App extends Application {
         updateButton.setOnAction((event) -> {
             String category = mainView.getCategory().getValue();
 
-            Transaction selected = listView.getSelectionModel().getSelectedItem();
-            if(selected == null)return;
+            if(updateId == -1)return;
 
             boolean isNumeric;
             try {
@@ -312,11 +306,13 @@ public class App extends Application {
                     !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
 
                 Transaction updateTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText(),category);
-                transactionRepository.updateTransaction(selected.getId(),updateTransaction);
+                transactionRepository.updateTransaction(updateId,updateTransaction);
 
+                updateId = -1;
                 amountField.clear();
                 noteArea.clear();
                 refreshList();
+
             }
         });
     }

@@ -80,7 +80,7 @@ public class ReceiptOcr {
 
         String category = "その他";
 
-        return new Transaction(-1,true,total,store,dateSb.toString(),category);
+        return new Transaction(-1,false,total,store,dateSb.toString(),category);
     }
 
 }
