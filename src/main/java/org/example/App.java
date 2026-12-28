@@ -188,6 +188,7 @@ public class App extends Application {
             double ratio = (total == 0) ? 0.0 : (double) amount / total;
             mainView.addCategoryExpenditure(category,amount,ratio);
         }
+        mainView.getCategory().setValue("その他");
     }
 
     //CSV
@@ -287,7 +288,6 @@ public class App extends Application {
         TextField amountField = mainView.getAmountField();
         TextArea noteArea = mainView.getNoteArea();
         TextField dateField = mainView.getDateField();
-        ListView<Transaction> listView = mainView.getListView();
 
         updateButton.setOnAction((event) -> {
             String category = mainView.getCategory().getValue();

@@ -64,6 +64,7 @@ public class MainView {
         Label categoryTitle = new Label("カテゴリー別支出");
         categoryTitle.setFont(Font.font(15));
         categoryBox = new VBox();
+        category.setValue("その他");
         nowDateTitle.setFont(Font.font(15));
 
         Region dateSpacer1 = new Region();
