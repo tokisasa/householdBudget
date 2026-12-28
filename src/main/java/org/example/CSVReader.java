@@ -95,13 +95,15 @@ public class CSVReader {
                 String category = "その他";
                 Transaction newTransaction = null;
                 switch (type) {
-                    case "チャージ" -> {
+                    case "チャージ","ポイント獲得","銀行口座への出金","チャージ取り消し" -> {
                         continue;
                     }
-                    case "支払い" ->
+                    case "支払い","送金（譲渡）","寄付","請求書払い"->
                             newTransaction = new Transaction(-1, false, Integer.parseInt(expenditure.replace(",", "")), name, date,category);
-                    case "受け取り" ->
+
+                    case "受け取り","返金","給与" ->
                             newTransaction = new Transaction(-1, true, Integer.parseInt(income.replace(",", "")), name, date,category);
+                    default -> System.out.println("未対応の取引：" + type + " / " + name + " / 出金 " + expenditure + " / 入金 " + income);
                 }
                 transactionList.add(newTransaction);
                 i++;

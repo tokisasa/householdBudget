@@ -14,6 +14,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import javafx.scene.control.MenuItem;
 
+import javafx.concurrent.Task;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 
 public class App extends Application {
     static TransactionRepository transactionRepository = new TransactionRepository();
@@ -93,6 +98,7 @@ public class App extends Application {
             }
         });
     }
+
     public static void addButton() {
         Button addButton = mainView.getAddButton();
         RadioButton rb2 = mainView.getRb2();
@@ -360,23 +366,41 @@ public class App extends Application {
         Button addReceiptButton = mainView.getAddReceiptButton();
         addReceiptButton.setOnAction((event) -> {
             FileChooser fileChooser = new FileChooser();
-            fileChooser.setTitle("レシートとの写真を選択");
-            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("jpg","*.JPG"));
-
+            fileChooser.setTitle("レシートの写真を選択");
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("画像ファイル", "*.jpg", "*.jpeg", "*.png"));
             File file = fileChooser.showOpenDialog(stage);
+
+
+
+
             if(file == null)
             {
                 return;
             }
-            Transaction transaction;
-            try {
-                transaction = receiptOcr.extractReceipt(file.toPath());
-                transactionRepository.addTransaction(transaction);
+            Task<Transaction> task = new Task<>() {
+                @Override protected Transaction call() throws Exception {
+                    return receiptOcr.extractReceipt(file.toPath());
+                }
+            };
+            Stage loading = createLoading(stage, "レシートを読み取っています…");
+            loading.setOnCloseRequest(e -> task.cancel());
+
+            task.setOnSucceeded(e -> {
+                loading.close();
+                transactionRepository.addTransaction(task.getValue());
                 refreshList();
-            } catch (IOException | InterruptedException e) {
-                showError("レシートの読み取りがうまくいきませんでした", "正面から鮮明な写真を送ってください");
-                throw new RuntimeException(e);
-            }
+            });
+
+            task.setOnFailed(e -> {
+                loading.close();
+                task.getException().printStackTrace();
+                showError("レシートを読み込めませんでした", "Ollamaが起動しているか、写真が正しいか確認してください。");
+            });
+
+            loading.show();
+            Thread thread = new Thread(task);
+            thread.setDaemon(true);
+            thread.start();
         });
     }
 
@@ -388,4 +412,21 @@ public class App extends Application {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    private static Stage createLoading(Stage stage,String message)
+    {
+        VBox box = new VBox(16, new ProgressIndicator(),new Label(message));
+        box.setAlignment(Pos.CENTER);
+        box.setPadding(new Insets(24));
+
+        Stage loading = new Stage();
+        loading.initOwner(stage);
+        loading.initModality(Modality.WINDOW_MODAL);
+        loading.setResizable(false);
+        loading.setTitle("読み込み中");
+        loading.setScene(new Scene(box, 260, 160));
+        return loading;
+    }
+
+
 }
