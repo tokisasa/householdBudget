@@ -54,7 +54,9 @@ public class ReceiptOcr {
         HttpResponse<String> response = HttpClient.newHttpClient()
                 .send(request, HttpResponse.BodyHandlers.ofString());
 
-
+        if (response.statusCode() != 200) {
+            throw new IOException("Ollamaのエラー: " + response.statusCode() + " " + response.body());
+        }
         ObjectMapper mapper = new ObjectMapper();
         JsonNode root = mapper.readTree(response.body());
         String answer = root.path("message").path("content").asText();

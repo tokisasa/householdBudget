@@ -108,18 +108,20 @@ public class App extends Application {
         addButton.setOnAction((event) -> {
             String category = mainView.getCategory().getValue();
 
-            boolean isNumeric;
             try {
                 amountField.setStyle("");
                 Integer.parseInt(amountField.getText());
-                isNumeric = true;
             } catch (NumberFormatException var2) {
-                isNumeric = false;
-                showError("ほぞんできませんでした","金額・メモ・日付を確認してください。\n日付は 20YY-MM-DD の形です。");
+                showError("保存できませんでした","金額・メモ・日付を確認してください。\n日付は 20YY-MM-DD の形です。");
+                return;
+            }
+            String memo = noteArea.getText();
+            if (memo == null || memo.isBlank() || !changeStringDay(dateField.getText())) {
+                showError("保存できませんでした", "メモと日付を確認してください。\n日付は 20YY-MM-DD の形です。");
+                return;
             }
 
-
-            if (isNumeric && changeStringDay(dateField.getText()) &&
+            if (changeStringDay(dateField.getText()) &&
                     !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
 
                 Transaction newTransaction = new Transaction(-1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText(),category);
@@ -133,6 +135,8 @@ public class App extends Application {
 
                 amountField.clear();
                 noteArea.clear();
+                mainView.getCategory().setValue("その他");
+                updateId = -1;
                 refreshList();
             }
         });
@@ -208,7 +212,6 @@ public class App extends Application {
             double ratio = (total == 0) ? 0.0 : (double) amount / total;
             mainView.addCategoryExpenditure(category,amount,ratio);
         }
-        mainView.getCategory().setValue("その他");
     }
 
     //CSV
@@ -293,6 +296,7 @@ public class App extends Application {
                     showError("削除できませんでした", e.getMessage());
                     return;
                 }
+                updateId = -1;
                 refreshList();
         });
 
@@ -329,19 +333,22 @@ public class App extends Application {
 
             if(updateId == -1)return;
 
-            boolean isNumeric;
             try {
                 amountField.setStyle("");
                 Integer.parseInt(amountField.getText());
-                isNumeric = true;
             } catch (NumberFormatException var2) {
-                isNumeric = false;
                 showError("ほぞんできませんでした","金額・メモ・日付を確認してください。\n日付は 20YY-MM-DD の形です。");
+                return;
+            }
+            String memo = noteArea.getText();
+            if (memo == null || memo.isBlank() || !changeStringDay(dateField.getText())) {
+                showError("保存できませんでした", "メモと日付を確認してください。\n日付は 20YY-MM-DD の形です。");
+                return;
             }
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "この取引を更新しますか？");
             if (alert.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 
-            if (isNumeric && changeStringDay(dateField.getText()) &&
+            if (changeStringDay(dateField.getText()) &&
                     !amountField.getText().isEmpty() && !noteArea.getText().isEmpty() && !dateField.getText().isEmpty()) {
 
                 Transaction updateTransaction = new Transaction(transactionRepository.getTransactionList().size() + 1,rb2.isSelected(),Integer.parseInt(amountField.getText()),noteArea.getText(),dateField.getText(),category);
@@ -356,6 +363,7 @@ public class App extends Application {
                 updateId = -1;
                 amountField.clear();
                 noteArea.clear();
+                mainView.getCategory().setValue("その他");
                 refreshList();
 
             }
@@ -395,6 +403,7 @@ public class App extends Application {
             task.setOnSucceeded(e -> {
 
                 loading.close();
+                updateId = -1;
                 if(task.getValue().isIncome())rb2.setSelected(true);
                 else rb1.setSelected(true);
                 category.setValue(task.getValue().getCategory());

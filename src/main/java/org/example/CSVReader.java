@@ -39,6 +39,7 @@ public class CSVReader {
                 date = date.replace("/", "-");
 
                 String name = record.get("内容");
+                if(name.contains("PayPay")) continue;
 
                 String expenditure = record.get("出金金額(円)");
                 String income = record.get("入金金額(円)");
@@ -87,7 +88,6 @@ public class CSVReader {
                 date = date.replace("/", "-");
 
                 String name = record.get("取引先");
-                if(name.contains("PayPay")) continue;
                 String type = record.get("取引内容");
 
                 String expenditure = record.get("出金金額（円）");
