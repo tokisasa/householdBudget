@@ -364,13 +364,20 @@ public class App extends Application {
 
     public static void addReceiptButton(Stage stage) {
         Button addReceiptButton = mainView.getAddReceiptButton();
+
+        Button updateButton = mainView.getUpdateButton();
+        RadioButton rb1 = mainView.getRb1();
+        RadioButton rb2 = mainView.getRb2();
+        TextField amountField = mainView.getAmountField();
+        TextArea noteArea = mainView.getNoteArea();
+        TextField dateField = mainView.getDateField();
         addReceiptButton.setOnAction((event) -> {
+            ComboBox<String> category = mainView.getCategory();
+
             FileChooser fileChooser = new FileChooser();
             fileChooser.setTitle("レシートの写真を選択");
             fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("画像ファイル", "*.jpg", "*.jpeg", "*.png"));
             File file = fileChooser.showOpenDialog(stage);
-
-
 
 
             if(file == null)
@@ -386,9 +393,14 @@ public class App extends Application {
             loading.setOnCloseRequest(e -> task.cancel());
 
             task.setOnSucceeded(e -> {
+
                 loading.close();
-                transactionRepository.addTransaction(task.getValue());
-                refreshList();
+                if(task.getValue().isIncome())rb2.setSelected(true);
+                else rb1.setSelected(true);
+                category.setValue(task.getValue().getCategory());
+                amountField.setText(String.valueOf(task.getValue().getAmount()));
+                noteArea.setText(task.getValue().getMemo());
+                dateField.setText(String.format("%04d-%02d-%02d",task.getValue().getYear(), task.getValue().getMonth(), task.getValue().getDay()));
             });
 
             task.setOnFailed(e -> {
