@@ -56,6 +56,7 @@ public class App extends Application {
 
         Scene scene = new Scene(mainView.getRoot(),600.0F,800.0F);
         stage.setScene(scene);
+        stage.setTitle("家計簿");
         stage.show();
     }
 
